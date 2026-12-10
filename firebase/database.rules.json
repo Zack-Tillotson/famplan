@@ -1,0 +1,146 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+
+    "eventIndex": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$eventId": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['title', 'startsAt', 'createdAt'])",
+        "title": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+        "startsAt": { ".validate": "newData.isNumber()" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "events": {
+      "$eventId": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+
+        "details": {
+          ".validate": "newData.hasChildren(['title', 'startsAt', 'location', 'createdAt']) && $eventId.matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)",
+          "title": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+          "startsAt": { ".validate": "newData.isNumber()" },
+          "location": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500" },
+          "description": { ".validate": "newData.isString() && newData.val().length <= 5000" },
+          "theme": { ".validate": "newData.val() === 'default' || newData.val() === 'christmas' || newData.val() === 'new_years' || newData.val() === 'thanksgiving' || newData.val() === 'birthday_boy' || newData.val() === 'birthday_girl' || newData.val() === 'halloween' || newData.val() === 'easter' || newData.val() === 'july_4' || newData.val() === 'hanukkah'" },
+          "cover": {
+            "path": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "url": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "$other": { ".validate": false }
+          },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+
+        "rsvps": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('events').child($eventId).child('details').exists()",
+            ".validate": "newData.hasChildren(['name', 'status', 'updatedAt']) && (newData.child('status').val() === 'not_attending' || newData.child('headcount').exists())",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+            "status": { ".validate": "newData.val() === 'attending' || newData.val() === 'not_attending'" },
+            "headcount": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0" },
+            "updatedAt": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "potluckItems": {
+          "$itemId": {
+            ".write": "auth != null && root.child('events').child($eventId).child('details').exists() && ((newData.exists() && newData.child('createdBy').val() === auth.uid && newData.child('isCustom').val() === true && !newData.child('quantityNeeded').exists() && (!data.exists() || data.child('createdBy').val() === auth.uid)) || (!newData.exists() && data.child('createdBy').val() === auth.uid && data.child('isCustom').val() === true))",
+            ".validate": "newData.hasChildren(['name', 'createdBy', 'isCustom', 'createdAt']) && (newData.child('isCustom').val() === true || newData.child('quantityNeeded').exists())",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100" },
+            "quantityNeeded": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0" },
+            "isCustom": { ".validate": "newData.isBoolean()" },
+            "createdBy": { ".validate": "newData.isString()" },
+            "createdAt": { ".validate": "(!data.exists() && newData.val() === now) || (data.exists() && newData.val() === data.val())" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "potluckClaims": {
+          "$claimId": {
+            ".write": "auth != null && root.child('events').child($eventId).child('details').exists() && ((newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)) || (!newData.exists() && (data.child('uid').val() === auth.uid || root.child('events').child($eventId).child('potluckItems').child(data.child('itemId').val()).child('createdBy').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'itemId', 'quantity', 'createdAt']) && root.child('events').child($eventId).child('potluckItems').child(newData.child('itemId').val()).exists()",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+            "itemId": { ".validate": "newData.isString()" },
+            "quantity": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0" },
+            "createdAt": { ".validate": "(!data.exists() && newData.val() === now) || (data.exists() && newData.val() === data.val())" },
+            "updatedAt": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "posts": {
+          "$postId": {
+            ".write": "auth != null && root.child('events').child($eventId).child('details').exists() && ((newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)) || (!newData.exists() && data.child('uid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'type', 'createdAt']) && (!data.exists() || newData.child('type').val() === data.child('type').val()) && ((newData.child('type').val() === 'message' && newData.child('text').exists() && !newData.child('photo').exists()) || (newData.child('type').val() === 'photo' && newData.child('photo').exists() && !newData.child('text').exists()))",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+            "type": { ".validate": "newData.val() === 'message' || newData.val() === 'photo'" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000" },
+            "photo": {
+              "thumbPath": { ".validate": "newData.isString() && newData.val().beginsWith('events/' + $eventId + '/posts/' + newData.parent().parent().child('uid').val() + '/')" },
+              "fullPath": { ".validate": "newData.isString() && newData.val().beginsWith('events/' + $eventId + '/posts/' + newData.parent().parent().child('uid').val() + '/')" },
+              "thumbUrl": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+              "fullUrl": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+              "width": { ".validate": "newData.isNumber()" },
+              "height": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            },
+            "createdAt": { ".validate": "(!data.exists() && newData.val() === now) || (data.exists() && newData.val() === data.val())" },
+            "updatedAt": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "polls": {
+          "$pollId": {
+            ".write": "auth != null && root.child('events').child($eventId).child('details').exists() && ((newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)) || (!newData.exists() && data.child('uid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'question', 'options', 'createdAt'])",
+            "uid": { ".validate": "newData.isString()" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+            "question": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
+            "options": {
+              "$optionId": {
+                ".validate": "newData.hasChildren(['text', 'order'])",
+                "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+                "order": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0" },
+                "$other": { ".validate": false }
+              }
+            },
+            "createdAt": { ".validate": "(!data.exists() && newData.val() === now) || (data.exists() && newData.val() === data.val())" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "votes": {
+          "$pollId": {
+            "$voteId": {
+              ".write": "auth != null && root.child('events').child($eventId).child('details').exists() && ((newData.exists() && !data.exists() && newData.child('uid').val() === auth.uid) || (!newData.exists() && (data.child('uid').val() === auth.uid || root.child('events').child($eventId).child('polls').child($pollId).child('uid').val() === auth.uid)))",
+              ".validate": "newData.hasChildren(['uid', 'optionId', 'createdAt']) && root.child('events').child($eventId).child('polls').child($pollId).child('options').child(newData.child('optionId').val()).exists()",
+              "uid": { ".validate": "newData.isString()" },
+              "optionId": { ".validate": "newData.isString()" },
+              "createdAt": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

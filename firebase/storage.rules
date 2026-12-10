@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Storage cannot read the Realtime Database, so it cannot check the organizer list.
+// Covers are therefore create-only: a visitor who uploads a file changes nothing visible,
+// because the database decides which file is the cover (ARCHITECTURE 2.1).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Cover photo. Create-only, never overwritten or deleted by a client.
+    match /events/{eventId}/cover/{fileName} {
+      allow get: if request.auth != null;
+      // resource == null: this rule matches only when no file exists yet, so an overwrite is denied.
+      allow create: if request.auth != null
+                    && resource == null
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+    }
+
+    // Post photos. The uploader's user ID is in the path, so ownership needs no lookup.
+    match /events/{eventId}/posts/{uid}/{fileName} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // No list rule anywhere, so nobody can enumerate files.
+  }
+}

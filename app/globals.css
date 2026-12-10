@@ -1,0 +1,5 @@
+/* Colors come from the MUI theme (CssBaseline), so each event theme can set the page background. */
+html,
+body {
+  margin: 0;
+}

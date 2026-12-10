@@ -1,0 +1,263 @@
+{
+  "phase": "discovery",
+  "epic_name": "Family Event Planner",
+  "summary": "An application to help families coordinate holiday get-togethers, including event details, potluck organization, and photo/message sharing.",
+  "features": [
+    {
+      "id": "FEAT-001",
+      "jira_key": "",
+      "title": "Event Management",
+      "description": "Allows users to create, view, and manage event details for a family get-together.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-001",
+          "title": "Create Event",
+          "description": "An event organizer can create a new event with a title, date, time, location, a brief description, and an optional cover photo.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "User can input an event title.",
+            "User can select a date and time for the event.",
+            "User can enter a physical address or virtual link for the location.",
+            "User can add a multi-line description for the event.",
+            "User can optionally upload a cover photo for the event.",
+            "A new event is created and visible to invited family members."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-002",
+          "title": "View Event Details",
+          "description": "Invited users can view the details of the event, including the cover photo.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "The event's cover photo, title, date, time, location, and description are clearly displayed.",
+            "Users can see a list of who is invited and who has RSVP'd."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-003",
+          "title": "RSVP to Event",
+          "description": "Invited users can respond to an event invitation with 'Attending', 'Not Attending', or 'Maybe', and specify a headcount if attending.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "User can select one of the three RSVP options.",
+            "If 'Attending' is selected, the user can specify a headcount (a positive integer, defaulting to 1).",
+            "The event organizer and other guests can see the user's RSVP status and their headcount if attending."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-001",
+          "category": "Usability",
+          "description": "The application should be intuitive and easy to use for a wide range of users, including those who are not tech-savvy.",
+          "acceptance_criteria": "A user can create or RSVP to an event in under 1 minute with no training."
+        }
+      ],
+      "dependencies": [],
+      "assumptions": [
+        "Events are private and only visible to a pre-defined 'family' group.",
+        "There is a primary 'organizer' role for event creation.",
+        "A single 'cover photo' can be added to the event details. A gallery of multiple photos is handled by the 'Photo and Message Sharing' feature."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Public event listings.",
+        "Ticketing or payment integration.",
+        "Calendar (.ics) integration."
+      ],
+      "risks": [],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-002",
+      "jira_key": "",
+      "title": "Potluck Coordination",
+      "description": "Enables participants to see what food items are needed for a potluck and sign up to bring something.",
+      "priority": "high",
+      "functional_requirements": [
+        {
+          "id": "FR-004",
+          "title": "Create Potluck List",
+          "description": "The event organizer can create a list of suggested food/drink items for the potluck (e.g., 'Appetizer', 'Main Dish', 'Dessert', 'Drinks').",
+          "priority": "high",
+          "acceptance_criteria": [
+            "Organizer can add items to a list for the event.",
+            "Organizer can specify the quantity needed for each item (e.g., '2' desserts).",
+            "The list is visible to all event attendees."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-005",
+          "title": "Sign up for a Potluck Item",
+          "description": "Attendees can sign up to bring one or more items from the potluck list.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "User can select an item from the list and assign their name to it.",
+            "Once a user signs up, their name is visible next to the item.",
+            "If the quantity needed for an item is met, no more users can sign up for it."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-006",
+          "title": "Add a Custom Potluck Item",
+          "description": "Attendees can add a new item to the list that they plan to bring, if it's not already on the suggested list.",
+          "priority": "medium",
+          "acceptance_criteria": [
+            "User can input the name of a dish they are bringing.",
+            "The custom item appears on the potluck list with the user's name next to it."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [],
+      "dependencies": [],
+      "assumptions": [
+        "A single user can sign up for multiple items.",
+        "The event organizer is responsible for creating the initial potluck list."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Detailed recipe sharing.",
+        "Allergy and dietary restriction tracking."
+      ],
+      "risks": [
+        {
+          "id": "RISK-001",
+          "description": "Multiple users might try to sign up for the last available slot of an item simultaneously, leading to a race condition.",
+          "severity": "low",
+          "mitigation": "Implement transactional updates to the potluck list to ensure data integrity."
+        }
+      ],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-003",
+      "jira_key": "",
+      "title": "Photo and Message Sharing",
+      "description": "Provides a space for event attendees to share messages and photos before, during, and after the event.",
+      "priority": "medium",
+      "functional_requirements": [
+        {
+          "id": "FR-007",
+          "title": "Post a Message",
+          "description": "A user can post a text-based message to the event's message board.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "User can type a message and post it.",
+            "The message appears on the event's feed with the user's name and a timestamp."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-008",
+          "title": "Post a Photo",
+          "description": "A user can upload and post a photo to the event's message board.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "User can select a photo from their device's library.",
+            "The photo is uploaded and displayed in the event's feed with the user's name and a timestamp."
+          ],
+          "source": "user_input"
+        },
+        {
+          "id": "FR-009",
+          "title": "View Shared Content",
+          "description": "Users can view all shared messages and photos in a single, chronologically sorted feed.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "The feed displays both text messages and photos.",
+            "Content is displayed with the newest posts first."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-002",
+          "category": "Performance",
+          "description": "Images should be optimized and load quickly for a smooth user experience.",
+          "acceptance_criteria": "p95 image load time should be less than 2 seconds on a standard mobile connection."
+        },
+        {
+          "id": "NFR-003",
+          "category": "Security",
+          "description": "Shared content must be private and only accessible by invited event attendees.",
+          "acceptance_criteria": "Access to the event's content requires user authentication and authorization as a member of the event group."
+        }
+      ],
+      "dependencies": [],
+      "assumptions": [
+        "Users have the rights to the photos they are uploading.",
+        "A third-party service might be used for image storage and delivery."
+      ],
+      "constraints": [],
+      "out_of_scope": [
+        "Video sharing.",
+        "Real-time chat or direct messaging between users.",
+        "Message reactions (e.g., 'likes', emojis)."
+      ],
+      "risks": [],
+      "user_stories": []
+    },
+    {
+      "id": "FEAT-006",
+      "jira_key": "",
+      "title": "Event Polling",
+      "description": "Allows attendees to create simple polls to vote on event activities, food choices, or other fun topics.",
+      "priority": "medium",
+      "functional_requirements": [
+        {
+          "id": "FR-015",
+          "title": "Create Poll",
+          "description": "Any event attendee can create a poll with a single question and two or more options.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A user can enter a question.",
+            "A user can define at least two answer options.",
+            "The created poll appears on the event page."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-016",
+          "title": "Vote on Poll",
+          "description": "Attendees can cast one vote for their preferred option in any active poll.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "A user can select one option.",
+            "The system prevents a user from voting more than once on the same poll.",
+            "The vote counts update in real-time or near-real-time."
+          ],
+          "source": "inferred"
+        },
+        {
+          "id": "FR-017",
+          "title": "View Poll Results",
+          "description": "All attendees can see the current results of a poll, typically displayed as percentages or vote counts.",
+          "priority": "high",
+          "acceptance_criteria": [
+            "Results are displayed clearly for each option.",
+            "It is easy to see which option is currently winning."
+          ],
+          "source": "inferred"
+        }
+      ],
+      "non_functional_requirements": [],
+      "dependencies": [],
+      "assumptions": [],
+      "constraints": [],
+      "out_of_scope": [
+        "Anonymous polling.",
+        "Polls with deadlines or closing dates."
+      ],
+      "risks": [],
+      "user_stories": []
+    }
+  ]
+}
