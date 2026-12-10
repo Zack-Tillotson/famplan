@@ -20,6 +20,7 @@ import { EventHeader } from "@/components/EventHeader";
 import { CenteredMessage, PageFrame } from "@/components/EventPageFrame";
 import { FeedBoard } from "@/components/FeedBoard";
 import { PollsBoard } from "@/components/PollsBoard";
+import { ShareDialog } from "@/components/ShareDialog";
 import { PotluckBoard } from "@/components/PotluckBoard";
 import { RsvpList } from "@/components/RsvpList";
 import { RsvpPanel } from "@/components/RsvpPanel";
@@ -29,7 +30,7 @@ import { useApplyEventTheme } from "@/theme/EventThemeProvider";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Section = "overview" | "potluck" | "feed" | "polls";
+type Section = "overview" | "potluck" | "messages" | "polls";
 
 export function EventView() {
   const params = useSearchParams();
@@ -37,6 +38,7 @@ export function EventView() {
   const validId = UUID.test(id);
   const { authReady, isAdmin, uid } = useAuth();
   const [section, setSection] = useState<Section>("overview");
+  const [sharing, setSharing] = useState(false);
   useEffect(() => {
     track.section(section);
   }, [section]);
@@ -73,14 +75,15 @@ export function EventView() {
   const tabs: { value: Section; label: string }[] = [
     { value: "overview", label: "Overview" },
     { value: "potluck", label: "Potluck" },
-    { value: "feed", label: "Feed" },
+    { value: "messages", label: "Messages" },
     { value: "polls", label: "Polls" },
   ];
 
   return (
+    <>
+      <EventHeader details={details} onShare={() => { setSharing(true); track.shareOpened(); }} />
+      <ShareDialog open={sharing} onClose={() => setSharing(false)} eventId={id} title={details.title} />
     <PageFrame>
-      <EventHeader details={details} />
-
       <Tabs
         value={section}
         onChange={(_: SyntheticEvent, v: Section) => setSection(v)}
@@ -92,8 +95,8 @@ export function EventView() {
           borderRadius: "999px",
           p: 0.5,
           "& .MuiTabs-indicator": { display: "none" },
-          "& .MuiTab-root": { minHeight: 44, borderRadius: "999px", textTransform: "none", fontWeight: 700, color: "text.primary" },
-          "& .Mui-selected": { bgcolor: "primary.main", color: "primary.contrastText !important" },
+          "& .MuiTab-root": { minHeight: 44, minWidth: 0, px: { xs: 0.5, sm: 2 }, borderRadius: "999px", textTransform: "none", fontWeight: 700, fontSize: { xs: "0.9375rem", sm: "1rem" }, color: "text.primary" },
+          "&& .Mui-selected": { bgcolor: "primary.main", color: "primary.contrastText" },
         }}
       >
         {tabs.map((t) => (
@@ -132,8 +135,8 @@ export function EventView() {
         </Box>
       )}
 
-      {section === "feed" && uid && (
-        <Box role="tabpanel" id="panel-feed" aria-labelledby="tab-feed">
+      {section === "messages" && uid && (
+        <Box role="tabpanel" id="panel-messages" aria-labelledby="tab-messages">
           <FeedBoard eventId={id} uid={uid} isAdmin={isAdmin} posts={posts.data} />
         </Box>
       )}
@@ -144,6 +147,7 @@ export function EventView() {
         </Box>
       )}
     </PageFrame>
+    </>
   );
 }
 

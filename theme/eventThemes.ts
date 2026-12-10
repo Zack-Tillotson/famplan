@@ -24,8 +24,8 @@ export type EventThemeSpec = {
   tint: string;
   /** Page background: a very light wash of the theme. */
   page: string;
-  /** Decorative symbols in the header. Always aria-hidden. */
-  emoji: string;
+  /** Decorative symbols for the header row. The row repeats them across the full width. Always aria-hidden. */
+  icons: readonly string[];
   /** Add a striped band across the header, using the secondary color. */
   stripe: boolean;
 };
@@ -40,7 +40,7 @@ export const EVENT_THEMES = [
     secondary: "#12325B", secondaryText: W,
     info: "#00695C", infoText: W,
     accent: "#FFC72C", accentText: C,
-    tint: "#E3F0FB", page: "#F4F4F4", emoji: "", stripe: false,
+    tint: "#E3F0FB", page: "#F4F4F4", icons: ["🏡", "🍽️", "🎉", "📸", "🧡", "🎈", "🥘", "💛"], stripe: false,
   },
   {
     id: "christmas", label: "Christmas",
@@ -48,7 +48,7 @@ export const EVENT_THEMES = [
     secondary: "#1B6E2F", secondaryText: W,
     info: "#0F5132", infoText: W,
     accent: "#FFC72C", accentText: C,
-    tint: "#E6F2E8", page: "#F6F3EE", emoji: "🎄 ❄️ 🎁", stripe: true,
+    tint: "#E6F2E8", page: "#F6F3EE", icons: ["🎄", "❄️", "🎁", "⛄", "🔔", "🦌", "⭐", "🍪", "🧦", "🕯️"], stripe: true,
   },
   {
     id: "new_years", label: "New Year's",
@@ -56,7 +56,7 @@ export const EVENT_THEMES = [
     secondary: "#7A5C00", secondaryText: W,
     info: "#5B2C83", infoText: W,
     accent: "#FFD54F", accentText: C,
-    tint: "#FFF3C4", page: "#F3F3F7", emoji: "🎆 🥂 ✨", stripe: false,
+    tint: "#FFF3C4", page: "#F3F3F7", icons: ["🎆", "🥂", "✨", "🎉", "🕛", "🍾", "🎊", "🪩"], stripe: false,
   },
   {
     id: "thanksgiving", label: "Thanksgiving",
@@ -64,7 +64,7 @@ export const EVENT_THEMES = [
     secondary: "#6D4C41", secondaryText: W,
     info: "#7A6A00", infoText: W,
     accent: "#FFB300", accentText: C,
-    tint: "#FFEBD2", page: "#F7F2EC", emoji: "🦃 🍂 🥧", stripe: false,
+    tint: "#FFEBD2", page: "#F7F2EC", icons: ["🦃", "🍂", "🥧", "🌽", "🍁", "🥔", "🧡", "🍽️"], stripe: false,
   },
   {
     id: "birthday_boy", label: "Birthday (boy)",
@@ -72,7 +72,7 @@ export const EVENT_THEMES = [
     secondary: "#00796B", secondaryText: W,
     info: "#2E7D32", infoText: W,
     accent: "#FFB74D", accentText: C,
-    tint: "#DDEEFF", page: "#F1F6FB", emoji: "🎈 🎂 🎉", stripe: true,
+    tint: "#DDEEFF", page: "#F1F6FB", icons: ["🎈", "🎂", "🎉", "🎁", "🚀", "⚽", "🦖", "🎊"], stripe: true,
   },
   {
     id: "birthday_girl", label: "Birthday (girl)",
@@ -80,7 +80,7 @@ export const EVENT_THEMES = [
     secondary: "#7B1FA2", secondaryText: W,
     info: "#AD1457", infoText: W,
     accent: "#FFD54F", accentText: C,
-    tint: "#FCE4EC", page: "#FBF3F6", emoji: "🎀 🎂 🌸", stripe: true,
+    tint: "#FCE4EC", page: "#FBF3F6", icons: ["🎀", "🎂", "🌸", "🎈", "🦄", "🧁", "🎉", "💖"], stripe: true,
   },
   {
     id: "halloween", label: "Halloween",
@@ -88,7 +88,7 @@ export const EVENT_THEMES = [
     secondary: "#B84E00", secondaryText: W,
     info: "#37474F", infoText: W,
     accent: "#FF9800", accentText: C,
-    tint: "#F1E6F8", page: "#F3F0F5", emoji: "🎃 👻 🦇", stripe: false,
+    tint: "#F1E6F8", page: "#F3F0F5", icons: ["🎃", "👻", "🦇", "🕸️", "🍬", "🧙", "🕷️", "💀"], stripe: false,
   },
   {
     id: "easter", label: "Easter",
@@ -96,7 +96,7 @@ export const EVENT_THEMES = [
     secondary: "#2E7D32", secondaryText: W,
     info: "#00838F", infoText: W,
     accent: "#FFEB3B", accentText: C,
-    tint: "#F3E5F5", page: "#F6F3F8", emoji: "🐣 🌷 🥚", stripe: false,
+    tint: "#F3E5F5", page: "#F6F3F8", icons: ["🐣", "🌷", "🥚", "🐰", "🌸", "🧺", "🐥", "🌼"], stripe: false,
   },
   {
     id: "july_4", label: "Fourth of July",
@@ -104,7 +104,7 @@ export const EVENT_THEMES = [
     secondary: "#0D47A1", secondaryText: W,
     info: "#1A237E", infoText: W,
     accent: "#CFD8DC", accentText: C,
-    tint: "#E3F2FD", page: "#F2F4F8", emoji: "🎆 ⭐ 🇺🇸", stripe: true,
+    tint: "#E3F2FD", page: "#F2F4F8", icons: ["🎆", "⭐", "🇺🇸", "🌭", "🎇", "🍉", "🦅", "🎉"], stripe: true,
   },
   {
     id: "hanukkah", label: "Hanukkah",
@@ -112,7 +112,7 @@ export const EVENT_THEMES = [
     secondary: "#546E7A", secondaryText: W,
     info: "#1565C0", infoText: W,
     accent: "#FFC107", accentText: C,
-    tint: "#E3F2FD", page: "#F1F5F9", emoji: "🕎 ✨ 🕯️", stripe: false,
+    tint: "#E3F2FD", page: "#F1F5F9", icons: ["🕎", "✨", "🕯️", "💙", "⭐", "🍩", "🪙", "🎁"], stripe: false,
   },
 ] as const satisfies readonly EventThemeSpec[];
 

@@ -55,7 +55,10 @@ export function trackPageView(path: string) {
 }
 
 export const track = {
-  section: (section: "overview" | "potluck" | "feed" | "polls") => send("section_view", { section }),
+  section: (section: "overview" | "potluck" | "messages" | "polls") => send("section_view", { section }),
+  shareOpened: () => send("share_opened"),
+  linkCopied: () => send("share_link_copied"),
+  shareSheet: () => send("share_sheet_used"),
   eventCreated: (theme: string, hasCover: boolean) => send("event_created", { theme, has_cover: hasCover }),
   eventEdited: (theme: string) => send("event_edited", { theme }),
   eventDeleted: () => send("event_deleted"),

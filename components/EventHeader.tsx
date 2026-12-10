@@ -1,33 +1,26 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import QrCode2Rounded from "@mui/icons-material/QrCode2Rounded";
 import { useEventThemeSpec } from "@/theme/EventThemeProvider";
 import { asHttpUrl } from "@/lib/url";
 import { formatDenver } from "@/lib/time";
 import type { EventDetails } from "@/lib/types";
-import { Block } from "@/theme/Block";
+import { Hero } from "./Hero";
 
 /**
- * Header block with the event's title, time and place (DESIGN_SYSTEM 6.1). Its color comes from
- * the event's theme. Themes with `stripe` get a decorative band and symbols, both hidden from
- * screen readers.
+ * Full-width hero with the event's title, time and place (DESIGN_SYSTEM 6.1). Its color and the
+ * row of icons come from the event's theme. The Share button opens the link and QR code.
  */
-export function EventHeader({ details }: { details: EventDetails }) {
+export function EventHeader({ details, onShare }: { details: EventDetails; onShare?: () => void }) {
   const link = asHttpUrl(details.location);
   const theme = useEventThemeSpec();
   return (
-    <Block tone="primary" sx={{ position: "relative", overflow: "hidden" }}>
-      {theme.stripe && (
-        <Box aria-hidden="true" sx={{ position: "absolute", left: 0, right: 0, top: 0, height: 12, bgcolor: "secondary.main" }} />
-      )}
-      {theme.emoji && (
-        <Typography aria-hidden="true" sx={{ fontSize: "1.75rem", letterSpacing: 4, mt: theme.stripe ? 1 : 0 }}>
-          {theme.emoji}
-        </Typography>
-      )}
-      <Typography variant="body2" sx={{ opacity: 0.9, mt: theme.emoji ? 1 : 0 }}>
+    <Hero icons={theme.icons} stripe={theme.stripe}>
+      <Typography variant="body2" sx={{ opacity: 0.9 }}>
         {theme.id === "default" ? "Family event" : theme.label}
       </Typography>
       <Typography variant="h1" component="h1" sx={{ mt: 0.5, color: "inherit", overflowWrap: "anywhere" }}>
@@ -47,6 +40,16 @@ export function EventHeader({ details }: { details: EventDetails }) {
           )}
         </Typography>
       </Box>
-    </Block>
+      {onShare && (
+        <Button
+          variant="contained"
+          startIcon={<QrCode2Rounded />}
+          onClick={onShare}
+          sx={{ mt: 3, bgcolor: "#FFFFFF", color: "primary.main", "&:hover": { bgcolor: "#F4F4F4" } }}
+        >
+          Share
+        </Button>
+      )}
+    </Hero>
   );
 }
