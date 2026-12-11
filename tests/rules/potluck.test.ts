@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, ORGANIZER, createEnv, makeOrganizer, seedEvent } from "./setup";
+import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, ORGANIZER, createEnv, makeOrganizer, seedEvent, organizerContext } from "./setup";
 
 const base = `events/${EVENT_ID}`;
 const ITEM = "item-suggested";
@@ -40,13 +40,13 @@ describe("M4.8 suggested items are organizer-only", () => {
   });
 
   it("organizer can add and edit a suggested item", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertSucceeds(db.ref(`${base}/potluckItems/new1`).set(suggested));
     await assertSucceeds(db.ref(`${base}/potluckItems/${ITEM}/quantityNeeded`).set(3));
   });
 
   it("rejects a suggested quantity of 0 and 1000", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertFails(db.ref(`${base}/potluckItems/x`).set({ ...suggested, quantityNeeded: 0 }));
     await assertFails(db.ref(`${base}/potluckItems/x`).set({ ...suggested, quantityNeeded: 1000 }));
   });

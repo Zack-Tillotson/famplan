@@ -6,6 +6,23 @@ export const PROJECT_ID = "famplan-2026";
 export const ORGANIZER = "org-uid";
 export const ATTENDEE = "alice-uid";
 export const OTHER_ATTENDEE = "bob-uid";
+/** What a Google sign-in looks like in the ID token. Organizers use this. */
+export const GOOGLE_TOKEN = {
+  firebase: { sign_in_provider: "google.com" as const },
+  email: "organizer@example.com",
+  email_verified: true,
+};
+
+/** A signed-in Google account. Pass an ID that is on the admins list to act as the organizer. */
+export function googleContext(env: RulesTestEnvironment, uid: string) {
+  return env.authenticatedContext(uid, GOOGLE_TOKEN);
+}
+
+/** The organizer: a verified Google account whose ID is on the admins list. */
+export function organizerContext(env: RulesTestEnvironment) {
+  return googleContext(env, ORGANIZER);
+}
+
 export const EVENT_ID = "3f1c0a52-8d4b-4c1e-9a7b-2e6f0d9c1a11";
 
 const root = path.resolve(import.meta.dirname, "../..");

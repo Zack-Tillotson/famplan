@@ -14,8 +14,14 @@ describe("sign-in error reporting", () => {
 
   it("explains the disabled-provider errors in plain language", () => {
     for (const code of ["auth/admin-restricted-operation", "auth/operation-not-allowed"]) {
-      expect(describeAuthError(code)).toMatch(/Anonymous sign-in is turned off/);
+      expect(describeAuthError(code)).toMatch(/turned off/);
     }
+  });
+
+  it("explains Google sign-in problems", () => {
+    expect(describeAuthError("auth/popup-blocked")).toMatch(/pop-ups/);
+    expect(describeAuthError("auth/popup-closed-by-user")).toMatch(/closed/);
+    expect(describeAuthError("auth/unauthorized-domain")).toMatch(/Authorized domains/);
   });
 
   it("always includes the code for unknown errors", () => {

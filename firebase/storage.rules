@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// Storage cannot read the Realtime Database, so it cannot check the organizer list.
-// Covers are therefore create-only: a visitor who uploads a file changes nothing visible,
-// because the database decides which file is the cover (ARCHITECTURE 2.1).
+// Storage cannot read the Realtime Database, so it cannot check the organizer list. It can check
+// how someone signed in: organizers use Google, visitors are anonymous. Covers are create-only,
+// and the database decides which file is the cover (ARCHITECTURE 2.1).
 service firebase.storage {
   match /b/{bucket}/o {
 
@@ -10,7 +10,11 @@ service firebase.storage {
     match /events/{eventId}/cover/{fileName} {
       allow get: if request.auth != null;
       // resource == null: this rule matches only when no file exists yet, so an overwrite is denied.
+      // Only Google-signed-in accounts (organizers) can add a cover. Storage can't read the
+      // organizer list, but visitors are anonymous, so this keeps them out.
       allow create: if request.auth != null
+                    && request.auth.token.firebase.sign_in_provider == 'google.com'
+                    && request.auth.token.email_verified == true
                     && resource == null
                     && request.resource.size < 10 * 1024 * 1024
                     && request.resource.contentType.matches('image/.*');

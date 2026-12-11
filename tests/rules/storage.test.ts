@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, createEnv } from "./setup";
+import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, ORGANIZER, createEnv, googleContext } from "./setup";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
 const IMAGE = { contentType: "image/jpeg" };
@@ -54,35 +54,47 @@ describe("M1.11 storage: unauthenticated", () => {
   });
 });
 
-describe("M1.11 storage: covers are create-only", () => {
-  it("any signed-in user can create a cover file (the database decides what shows)", async () => {
-    const storage = env.authenticatedContext(ATTENDEE).storage();
+describe("M1.11 storage: covers are create-only and need a Google sign-in", () => {
+  it("a Google-signed-in organizer account can create a cover file", async () => {
+    const storage = googleContext(env, ORGANIZER).storage();
     await assertSucceeds(put(storage, newCoverPath(), JPEG, IMAGE));
   });
 
-  it("a cover file cannot be overwritten", async () => {
+  it("an anonymous visitor cannot create a cover file", async () => {
+    const storage = env.authenticatedContext(ATTENDEE).storage();
+    await assertFails(put(storage, newCoverPath(), JPEG, IMAGE));
+  });
+
+  it("a Google account with an unverified email cannot create a cover file", async () => {
+    const storage = env
+      .authenticatedContext(ORGANIZER, { firebase: { sign_in_provider: "google.com" }, email_verified: false })
+      .storage();
+    await assertFails(put(storage, newCoverPath(), JPEG, IMAGE));
+  });
+
+  it("a cover file cannot be overwritten, even by a Google account", async () => {
     const path = newCoverPath();
     await seed(path);
-    const storage = env.authenticatedContext(OTHER_ATTENDEE).storage();
+    const storage = googleContext(env, ORGANIZER).storage();
     await assertFails(put(storage, path, JPEG, IMAGE));
   });
 
   it("a cover file cannot be deleted by a client", async () => {
     const path = newCoverPath();
     await seed(path);
-    const storage = env.authenticatedContext(ATTENDEE).storage();
+    const storage = googleContext(env, ORGANIZER).storage();
     await assertFails(storage.ref(path).delete());
   });
 
   it("rejects a non-image cover", async () => {
-    const storage = env.authenticatedContext(ATTENDEE).storage();
+    const storage = googleContext(env, ORGANIZER).storage();
     await assertFails(
       put(storage, newCoverPath(), new Uint8Array([1, 2, 3]), { contentType: "text/html" }),
     );
   });
 
   it("rejects a cover over 10 MB after compression", async () => {
-    const storage = env.authenticatedContext(ATTENDEE).storage();
+    const storage = googleContext(env, ORGANIZER).storage();
     const big = new Uint8Array(10 * 1024 * 1024 + 1);
     await assertFails(put(storage, newCoverPath(), big, IMAGE));
   });

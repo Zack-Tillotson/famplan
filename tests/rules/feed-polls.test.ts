@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, ORGANIZER, createEnv, makeOrganizer, seedEvent } from "./setup";
+import { ATTENDEE, EVENT_ID, OTHER_ATTENDEE, ORGANIZER, createEnv, makeOrganizer, seedEvent, organizerContext } from "./setup";
 const BYSTANDER = "carol-uid";
 
 const base = `events/${EVENT_ID}`;
@@ -89,7 +89,7 @@ describe("M5.6 posts", () => {
     });
     await assertFails(env.authenticatedContext(OTHER_ATTENDEE).database().ref(`${base}/posts/m1`).remove());
     await assertSucceeds(env.authenticatedContext(ATTENDEE).database().ref(`${base}/posts/m1`).remove());
-    await assertSucceeds(env.authenticatedContext(ORGANIZER).database().ref(`${base}/posts/m2`).remove());
+    await assertSucceeds(organizerContext(env).database().ref(`${base}/posts/m2`).remove());
   });
 
   it("everyone with access can read the feed, nobody can list events", async () => {
@@ -129,7 +129,7 @@ describe("M6.6 polls and votes", () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await ctx.database().ref(`${base}/polls/q1`).set(poll(ATTENDEE));
     });
-    await assertSucceeds(env.authenticatedContext(ORGANIZER).database().ref(`${base}/polls/q1/question`).set("Changed"));
+    await assertSucceeds(organizerContext(env).database().ref(`${base}/polls/q1/question`).set("Changed"));
   });
 
   it("anyone can vote, and the same person can vote many times (no limit)", async () => {

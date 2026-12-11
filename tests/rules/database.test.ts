@@ -7,8 +7,7 @@ import {
   ORGANIZER,
   createEnv,
   makeOrganizer,
-  seedEvent,
-} from "./setup";
+  seedEvent, organizerContext, googleContext } from "./setup";
 
 const validDetails = {
   title: "Thanksgiving",
@@ -105,25 +104,54 @@ describe("M1.9 enumeration and organizer list", () => {
   });
 
   it("organizer cannot write admins either (only the console can)", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertFails(db.ref(`admins/${ATTENDEE}`).set(true));
+  });
+});
+
+describe("organizer must be a verified Google account on the list", () => {
+  const anon = () => env.authenticatedContext(ORGANIZER).database();
+
+  it("an anonymous user whose ID is on the list is NOT an organizer", async () => {
+    // Same ID as the listed organizer, but signed in anonymously (the old way).
+    await assertFails(anon().ref("eventIndex").get());
+    await assertFails(anon().ref(`events/${EVENT_ID}/details/title`).set("Hacked"));
+    await assertFails(anon().ref(`events/${EVENT_ID}`).remove());
+  });
+
+  it("a Google account that is not on the list is NOT an organizer", async () => {
+    const db = googleContext(env, "stranger-uid").database();
+    await assertFails(db.ref("eventIndex").get());
+    await assertFails(db.ref(`events/${EVENT_ID}/details/title`).set("Hacked"));
+  });
+
+  it("a listed Google account with an unverified email is NOT an organizer", async () => {
+    const db = env
+      .authenticatedContext(ORGANIZER, { firebase: { sign_in_provider: "google.com" }, email_verified: false })
+      .database();
+    await assertFails(db.ref("eventIndex").get());
+  });
+
+  it("a listed, verified Google account is the organizer", async () => {
+    const db = googleContext(env, ORGANIZER).database();
+    await assertSucceeds(db.ref("eventIndex").get());
   });
 });
 
 describe("M1.10 organizer", () => {
   it("can read the event index", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertSucceeds(db.ref("eventIndex").get());
   });
 
   it("can read their own admins entry as true", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     const snap = await db.ref(`admins/${ORGANIZER}`).get();
     if (snap.val() !== true) throw new Error("organizer entry should read as true");
   });
 
   it("can create a new event and index entry in one update", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     const id = "11111111-2222-4333-8444-555555555555";
     await assertSucceeds(
       db.ref().update({
@@ -137,13 +165,13 @@ describe("M1.10 organizer", () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await ctx.database().ref(`events/${EVENT_ID}/rsvps/${ATTENDEE}`).set(validRsvp);
     });
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertSucceeds(db.ref(`events/${EVENT_ID}/rsvps/${ATTENDEE}/headcount`).set(4));
     await assertSucceeds(db.ref(`events/${EVENT_ID}/rsvps/${ATTENDEE}`).remove());
   });
 
   it("is still bound by validation rules", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertFails(
       db.ref(`eventIndex/${EVENT_ID}/title`).set("x".repeat(201)),
     );
@@ -174,7 +202,7 @@ describe("events are only writable by the organizer", () => {
   });
 
   it("rejects a details node whose key is not a UUID", async () => {
-    const db = env.authenticatedContext(ORGANIZER).database();
+    const db = organizerContext(env).database();
     await assertFails(db.ref("events/not-a-uuid/details").set(validDetails));
   });
 });
